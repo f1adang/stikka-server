@@ -25,36 +25,68 @@ export function buildWebcamDialog(onCapture: (dataURL: string) => void): { dialo
   )
 
   let stream: MediaStream | null = null
+  // Bumped on every start/stop so a slow getUserMedia from an earlier
+  // request can't overwrite the stream of a later one.
+  let generation = 0
 
   function stopStream(): void {
+    generation++
+    video.srcObject = null
     stream?.getTracks().forEach(t => t.stop())
     stream = null
   }
 
-  async function startStream(deviceId?: string): Promise<void> {
-    stopStream()
-    const constraints: MediaStreamConstraints = {
-      video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } },
+  async function getStream(deviceId?: string): Promise<MediaStream> {
+    if (!deviceId) {
+      try {
+        return await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } })
+      } catch {
+        return await navigator.mediaDevices.getUserMedia({ video: true })
+      }
     }
+    // A specific camera was picked: never fall back to { video: true }, which
+    // on iOS silently hands back the front camera. iOS releases the previous
+    // camera asynchronously, so the first attempt right after stop() can
+    // fail; give it a moment and retry before giving up.
+    const constraints = { video: { deviceId: { exact: deviceId } } }
     try {
-      stream = await navigator.mediaDevices.getUserMedia(constraints)
+      return await navigator.mediaDevices.getUserMedia(constraints)
     } catch {
-      stream = await navigator.mediaDevices.getUserMedia({ video: true })
+      await new Promise(r => setTimeout(r, 300))
+      return await navigator.mediaDevices.getUserMedia(constraints)
     }
-    ;(video as HTMLVideoElement).srcObject = stream
-
-    const devices = await navigator.mediaDevices.enumerateDevices()
-    const cameras = devices.filter(d => d.kind === 'videoinput')
-    cameraSelect.innerHTML = ''
-    cameras.forEach((c, i) => {
-      const o = el('option', { value: c.deviceId }, c.label || `Camera ${i + 1}`)
-      cameraSelect.append(o)
-    })
-    if (cameras.length > 1) cameraSelect.classList.remove('hidden')
-    else cameraSelect.classList.add('hidden')
   }
 
-  cameraSelect.addEventListener('change', () => startStream((cameraSelect as HTMLSelectElement).value))
+  async function startStream(deviceId?: string): Promise<void> {
+    stopStream()
+    const gen = generation
+    const s = await getStream(deviceId)
+    if (gen !== generation) {
+      s.getTracks().forEach(t => t.stop())
+      return
+    }
+    stream = s
+    video.srcObject = s
+    video.play().catch(() => {})
+
+    // List the cameras (labels are only available once permission is
+    // granted) and show the one actually in use as selected; rebuilding the
+    // options otherwise resets the select to the first entry.
+    const activeId = s.getVideoTracks()[0]?.getSettings().deviceId ?? deviceId
+    const devices = await navigator.mediaDevices.enumerateDevices()
+    if (gen !== generation) return
+    const cameras = devices.filter(d => d.kind === 'videoinput')
+    cameraSelect.replaceChildren(...cameras.map((c, i) =>
+      el('option', { value: c.deviceId }, c.label || `Camera ${i + 1}`)))
+    if (activeId && cameras.some(c => c.deviceId === activeId)) cameraSelect.value = activeId
+    cameraSelect.classList.toggle('hidden', cameras.length <= 1)
+  }
+
+  cameraSelect.addEventListener('change', () => {
+    startStream(cameraSelect.value).catch(e => {
+      alert('Could not switch camera: ' + (e as Error).message)
+    })
+  })
 
   async function doCapture(): Promise<void> {
     captureBtn.disabled = true
