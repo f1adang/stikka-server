@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-10T20:52:26Z",
+  "generatedAt": "2026-12-14T17:21:08Z",
   "source": "stikka-firmware",
-  "version": "1.0.0+22ea137",
+  "version": "1.0.0+076c8b0",
   "default": "esp32-s3-n16r8",
   "environments": [
     {
