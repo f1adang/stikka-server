@@ -315,9 +315,10 @@ export async function initApp(
   // Admins can hide themes and set the default (Admin tab). A visitor who
   // never chose one gets the default; one whose choice was hidden falls back.
   const allowedThemes = THEMES.filter(t => !site.hiddenThemes.includes(t))
+  // The admin's default, else DEFAULT_THEME, else the first theme still shown.
   const fallbackTheme: Theme = isTheme(site.defaultTheme) && allowedThemes.includes(site.defaultTheme)
     ? site.defaultTheme
-    : allowedThemes[0] ?? DEFAULT_THEME
+    : allowedThemes.includes(DEFAULT_THEME) ? DEFAULT_THEME : allowedThemes[0] ?? DEFAULT_THEME
   let currentTheme: Theme = isTheme(themeAttr) ? themeAttr : DEFAULT_THEME
   if (getStoredTheme() === null || !allowedThemes.includes(currentTheme)) {
     currentTheme = fallbackTheme

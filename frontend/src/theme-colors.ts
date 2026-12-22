@@ -73,7 +73,7 @@ export const THEME_NAMES = {
 } as const
 export type Theme = keyof typeof THEME_NAMES
 export const THEMES = Object.keys(THEME_NAMES) as Theme[]
-export const DEFAULT_THEME: Theme = 'eve'
+export const DEFAULT_THEME: Theme = 'mallory'
 
 export function isTheme(v: unknown): v is Theme {
   return typeof v === 'string' && v in THEME_NAMES
