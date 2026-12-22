@@ -8,7 +8,7 @@ import * as api from './api'
 import { state } from './app-state'
 import { renderLabel } from './editor'
 import { handleFileUpload, loadRandomImage } from './image-controls'
-import { renderNametag } from './nametag-tab'
+import { renderNametag, defaultNametagFont } from './nametag-tab'
 import { renderTextLabel } from './text-label'
 import { schedulePreview, setPreviewTarget } from './preview'
 import type { PrinterInfo } from './types'
@@ -58,14 +58,10 @@ export function buildSimpleView(opts: {
   const nametagFields = el('div', { class: 'simple-fields hidden' }, nameInput, subtitleInput)
   nameInput.addEventListener('input', schedulePreview)
   subtitleInput.addEventListener('input', schedulePreview)
-  const nametagFont = (): string => {
-    const names = state.fonts.map(f => f.name)
-    return names.includes(state.fontName) ? state.fontName : (names[0] ?? 'sans-serif')
-  }
   const nametagOptions = () => ({
     name: nameInput.value.trim(),
     subtitle: subtitleInput.value.trim(),
-    fontName: nametagFont(),
+    fontName: defaultNametagFont(),
   })
 
   // ── Text label field ──
