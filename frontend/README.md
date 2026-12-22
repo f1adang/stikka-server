@@ -15,7 +15,7 @@ Other tabs:
 
 | Tab | What it does |
 |---|---|
-| Nametag | "HELLO my name is" labels with a name and an optional second line |
+| Nametag | "HELLO CITIZEN, my name is" labels with a name and an optional second line |
 | ZPL | ZPL for Zebra printers from a template: each printer's own (Admin > Printers) or the site's default. `$Name$` placeholders become input fields; with a CSV (header = variable names) it prints one label per row, and the preview shows the first row |
 | Map | Printers on a map, for those with coordinates |
 | About | This page, plus the print statistics |

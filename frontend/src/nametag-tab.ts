@@ -1,4 +1,4 @@
-// Nametag tab: the classic "HELLO my name is" sticker. Drawn straight onto a
+// Nametag tab: a "HELLO CITIZEN / my name is" sticker. Drawn straight onto a
 // canvas at the selected printer's resolution and label size, so it prints
 // through the same image path as the Label tab (any printer type).
 
@@ -86,12 +86,12 @@ export async function renderNametag(printer: PrinterInfo, o: NametagOptions): Pr
   ctx.lineWidth = line
   ctx.strokeRect(x + line / 2, y + line / 2, w - line, h - line)
 
-  // Header band: HELLO / my name is, white on black.
+  // Header band: HELLO CITIZEN / my name is, white on black.
   const bandH = h * 0.38
   ctx.fillStyle = '#000'
   ctx.fillRect(x, y, w, bandH)
   ctx.fillStyle = '#fff'
-  drawText(ctx, 'HELLO', DISPLAY_FONT, x + w / 2, y + bandH * 0.4, w * 0.8, bandH * 0.55)
+  drawText(ctx, 'HELLO CITIZEN', DISPLAY_FONT, x + w / 2, y + bandH * 0.4, w * 0.86, bandH * 0.55)
   drawText(ctx, 'my name is', DISPLAY_FONT, x + w / 2, y + bandH * 0.82, w * 0.6, bandH * 0.22)
 
   // Name (and optional second line) below.

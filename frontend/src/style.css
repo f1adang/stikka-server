@@ -172,6 +172,61 @@ details > * + * { border-top: var(--border-width-thin) var(--border-style) var(-
 .btn-small { font-size: 1rem }
 .btn-large { font-size: 1.3rem }
 
+/* Pixel corners: buttons (and the simple view's tiles) are cut into a
+   two-step staircase at each corner, one --px per step. Filled buttons are
+   clipped to that shape; outlined ones swap their border for a stepped
+   frame of the same thickness, drawn by ::before (an evenodd polygon: the
+   outer staircase minus the same staircase one --px further in), so the
+   inside stays transparent and the frame keeps the theme's colour. */
+.btn, .simple-tile {
+  --px: 3px;
+  position: relative;
+  clip-path: polygon(
+    calc(2 * var(--px)) 0, calc(100% - 2 * var(--px)) 0,
+    calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px),
+    calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)),
+    100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)),
+    calc(100% - 2 * var(--px)) 100%, calc(2 * var(--px)) 100%,
+    calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)),
+    var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px)),
+    0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)),
+    var(--px) var(--px), calc(2 * var(--px)) var(--px));
+}
+.btn-outline, .simple-tile:not(.active) { border-color: transparent }
+.btn-outline::before, .simple-tile:not(.active)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--frame-color, currentColor);
+  clip-path: polygon(evenodd,
+    /* outer staircase */
+    calc(2 * var(--px)) 0, calc(100% - 2 * var(--px)) 0,
+    calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px),
+    calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)),
+    100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)),
+    calc(100% - 2 * var(--px)) 100%, calc(2 * var(--px)) 100%,
+    calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)),
+    var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px)),
+    0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)),
+    var(--px) var(--px), calc(2 * var(--px)) var(--px),
+    calc(2 * var(--px)) 0,
+    /* inner staircase, one --px further in */
+    calc(2 * var(--px)) var(--px), calc(100% - 2 * var(--px)) var(--px),
+    calc(100% - 2 * var(--px)) calc(2 * var(--px)), calc(100% - var(--px)) calc(2 * var(--px)),
+    calc(100% - var(--px)) calc(100% - 2 * var(--px)), calc(100% - 2 * var(--px)) calc(100% - 2 * var(--px)),
+    calc(100% - 2 * var(--px)) calc(100% - var(--px)), calc(2 * var(--px)) calc(100% - var(--px)),
+    calc(2 * var(--px)) calc(100% - 2 * var(--px)), var(--px) calc(100% - 2 * var(--px)),
+    var(--px) calc(2 * var(--px)), calc(2 * var(--px)) calc(2 * var(--px)),
+    calc(2 * var(--px)) var(--px));
+}
+/* The tiles' frame is the theme's border colour, their icon and label the text colour. */
+.simple-tile { --frame-color: var(--border) }
+/* The browser's focus ring would be cut off with the corners: draw it inside. */
+.btn:focus-visible, .simple-tile:focus-visible { outline: 2px solid currentColor; outline-offset: calc(-3 * var(--px)) }
+
 /* ── Sliders ──────────────────────────────────────────────────────────────────────────────── */
 .slider-label { color: var(--text); font-size: 0.75rem; font-weight: 700 }
 .slider-value { color: var(--text); font-size: 0.75rem; font-variant-numeric: tabular-nums }
