@@ -593,14 +593,12 @@ hr { margin: 0.75rem 0 }
 }
 .simple-tiles {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--tile-count, 6), 1fr);
   gap: 0.5rem;
 }
-/* Phones: three on top, two below. */
+/* Phones: rows of three. */
 @media (max-width: 480px) {
-  .simple-tiles { grid-template-columns: repeat(6, 1fr) }
-  .simple-tile { grid-column: span 2 }
-  .simple-tile:nth-child(4) { grid-column: 2 / span 2 }
+  .simple-tiles { grid-template-columns: repeat(3, 1fr) }
 }
 .simple-tile {
   display: flex;
@@ -614,5 +612,5 @@ hr { margin: 0.75rem 0 }
   border-radius: var(--radius);
 }
 .simple-tile-icon svg { width: 2.2rem; height: 2.2rem; display: block }
-.simple-nametag { display: flex; flex-direction: column; gap: 0.5rem }
+.simple-fields { display: flex; flex-direction: column; gap: 0.5rem }
 .simple-print { width: 100%; padding: 0.9rem 1.4rem }
