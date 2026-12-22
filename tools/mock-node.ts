@@ -139,6 +139,10 @@ function connect(creds: Creds, attempt = 0): void {
       log('Credentials are no longer valid (revoked or re-paired). Re-enroll with --code.')
       process.exit(1)
     }
+    // With this listener attached, ws leaves the failed handshake open and
+    // never emits 'close': end it, so the close handler retries (a 502 while
+    // the server restarts would otherwise leave the node offline for good).
+    ws.terminate()
   })
 
   ws.on('close', () => {
