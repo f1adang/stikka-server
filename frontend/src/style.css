@@ -7,15 +7,29 @@
 }
 
 /* ── Base typography ────────────────────────────────────────────────────────────────────── */
+/* Interface text is Jersey 10 (--font-ui, the display font unless a theme
+   sets its own). Jersey's capitals are ~27% smaller than Hack's at the same
+   font size (cap height 0.536 vs 0.729 em), so the size is adjusted to give
+   the same cap height as Hack had: every rem size below reads as before.
+   The adjustment leaves Hack (code, logs) as it was. Titles, tabs and
+   buttons were already set in Jersey at sizes chosen for it, so they opt
+   out (see the rule below). No faux bold: Jersey has a single weight. */
 html, body {
   background: var(--bg-page);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui, var(--font-display));
   /* 15px on a phone up to 18px from ~1000px wide */
   font-size: clamp(15px, calc(11px + 0.7vw), 18px);
+  font-size-adjust: cap-height 0.73;
+  font-synthesis: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+/* Form controls get their font from the browser's own stylesheet, which
+   resets the adjustment. */
+input, textarea, select, button { font-size-adjust: inherit }
+/* Already in Jersey at their own sizes. */
+.header-title, .tab-btn, .section-title, .btn, .simple-tile-label { font-size-adjust: none }
 
 /* ── Header ──────────────────────────────────────────────────────────────────────────────── */
 .app-header {

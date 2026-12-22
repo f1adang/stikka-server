@@ -22,6 +22,8 @@ each sets `--theme-bg` / `--theme-fg` and derives the other tokens with
 
 ## Fonts
 
-- Titles: Jersey 10 (`--font-display`)
-- Body: Hack (`--font-mono`)
+- Titles and interface text: Jersey 10 (`--font-display`; body text uses
+  `--font-ui`, which defaults to it, with `font-size-adjust` matching Hack's
+  cap height, see `style.css`)
+- Code, logs, editors: Hack (`--font-mono`)
 - Files live in `frontend/public/fonts/`.
