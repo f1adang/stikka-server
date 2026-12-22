@@ -6,7 +6,7 @@ Webservice to remotely print on label printers spread all over the galaxy with t
 
 1. Pick a printer at the top of the **Label** tab. Printers that are offline are hidden. Each one is listed by name, with its serial and details (where it is, what it is for).
 2. Make a label:
-   - **Image:** get a cat, a dog, a webcam shot, or upload your own. Crop, rotate, and adjust levels, contrast and dithering until the preview looks right.
+   - **Image:** get a cat, a dog, a selfie, or upload your own. Crop, rotate, and adjust levels, contrast and dithering until the preview looks right.
    - **Text overlay:** add as many text lines as you like, each with its own font, size, alignment, offset and rotation.
    - **Barcode:** QR, Code128, Aztec or DataMatrix, placed anywhere on the label.
 3. Hit **Print**. The job goes to the server, which hands it to the printer.

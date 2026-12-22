@@ -45,7 +45,7 @@ export function buildImageControls(webcam: { open: () => void }): HTMLElement {
     el('div', { class: 'btn-grid' },
       btn('Get Cat', 'btn btn-primary', () => loadRandomImage('cat')),
       btn('Get Dog', 'btn btn-primary', () => loadRandomImage('dog')),
-      btn('Webcam', 'btn btn-primary', () => webcam.open()),
+      btn('Selfie', 'btn btn-primary', () => webcam.open()),
       btn('Clear', 'btn btn-outline', () => {
         revokeSource()
         state.imageSourceKind = 'none'

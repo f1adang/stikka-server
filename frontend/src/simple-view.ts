@@ -94,7 +94,7 @@ export function buildSimpleView(opts: {
     tile('upload', 'Upload', () => uploadInput.click()),
     tile('cat', 'Cat', () => { setMode('image'); return loadRandomImage('cat') }),
     tile('dog', 'Dog', () => { setMode('image'); return loadRandomImage('dog') }),
-    tile('webcam', 'Webcam', () => { setMode('image'); opts.webcam.open() }),
+    tile('webcam', 'Selfie', () => { setMode('image'); opts.webcam.open() }),
     ...(opts.nametagEnabled ? [tile('nametag', 'Nametag', () => { setMode('nametag'); nameInput.focus() })] : []),
     tile('text', 'Label', () => { setMode('text'); labelInput.focus() }),
     uploadInput,
