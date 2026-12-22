@@ -13,7 +13,7 @@ export function revokeSource(): void {
   }
 }
 
-async function loadRandomImage(kind: 'cat' | 'dog'): Promise<void> {
+export async function loadRandomImage(kind: 'cat' | 'dog'): Promise<void> {
   revokeSource()
   try {
     const url = await api.fetchRandomImage(kind)

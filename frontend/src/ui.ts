@@ -26,7 +26,8 @@ import { getServerPrinterEntries, onServerPrintersChanged } from './server-clien
 import { buildNametagTab } from './nametag-tab'
 import { buildCitizenTab } from './citizen-tab'
 import { buildSettingsTab, type SiteSettings } from './settings-tab'
-import { el, select, btn } from './dom-helpers'
+import { el, select, btn, toggle } from './dom-helpers'
+import { buildSimpleView } from './simple-view'
 import { followPrinterLink, setTabHashCheck } from './printer-link'
 
 // ── Tab links ────────────────────────────────────────────────────────────────
@@ -34,6 +35,8 @@ import { followPrinterLink, setTabHashCheck } from './printer-link'
 // Tab id -> name in the URL (ids not listed use their id).
 const TAB_URL_NAMES: Record<string, string> = { 'raw-zpl': 'zpl', 'esp32-flasher': 'add-printer', settings: 'admin' }
 const tabURLName = (id: string): string => TAB_URL_NAMES[id] ?? id
+// localStorage key: '1' while the visitor has expert mode on.
+const EXPERT_KEY = 'stikka_expert'
 // The tab id a URL hash names, if any (its URL name or its id).
 function tabIdFromHash(hash: string, ids: string[]): string | null {
   let h = hash.replace(/^#/, '')
@@ -107,50 +110,52 @@ export async function initApp(
     updatePrinterStateHint()
     schedulePreview()
   })
+  // The Label tab and the simple view each show the same selection.
   const printerSel = el('select', { class: 'printer-select' })
   const printerStateEl = el('div', { class: 'status-msg hidden' })
+  const simplePrinterSel = el('select', { class: 'printer-select' })
+  const simplePrinterStateEl = el('div', { class: 'status-msg hidden' })
+  const printerSels = [printerSel, simplePrinterSel]
+  const printerStateEls = [printerStateEl, simplePrinterStateEl]
 
   function renderPrinterOptions(): void {
-    printerSel.innerHTML = ''
-    if (!state.printers.length) {
-      printerSel.append(el('option', { value: '-1' }, '(no printers online)'))
-      state.selectedPrinterIndex = -1
-      return
+    for (const sel of printerSels) {
+      sel.innerHTML = ''
+      if (!state.printers.length) {
+        sel.append(el('option', { value: '-1' }, '(no printers online)'))
+        continue
+      }
+      state.printers.forEach((p, i) => {
+        const o = el('option', { value: String(i) }, printerLabel(p))
+        if (i === state.selectedPrinterIndex) o.setAttribute('selected', '')
+        sel.append(o)
+      })
     }
-    state.printers.forEach((p, i) => {
-      const o = el('option', { value: String(i) }, printerLabel(p))
-      if (i === state.selectedPrinterIndex) o.setAttribute('selected', '')
-      printerSel.append(o)
-    })
+    if (!state.printers.length) state.selectedPrinterIndex = -1
   }
 
-  function updatePrinterStateHint(): void {
+  // Text and style of the printer state hint, or null to hide it.
+  function printerStateHint(): { text: string; ok: boolean } | null {
     const conn = api.getConnectionState()
     if (!conn.connected) {
       const reason = conn.lastError ? ` (${conn.lastError})` : ''
-      printerStateEl.textContent = `Disconnected from ${api.getConnectionLabel()}${reason}`
-      printerStateEl.className = 'status-msg status-err'
-      printerStateEl.classList.remove('hidden')
-      return
+      return { text: `Disconnected from ${api.getConnectionLabel()}${reason}`, ok: false }
     }
-
     const meta = api.getPrinterMetaByIndex(state.selectedPrinterIndex)
-    if (!meta) {
-      printerStateEl.textContent = 'Waiting for printer status ...'
-      printerStateEl.className = 'status-msg status-err'
-      printerStateEl.classList.remove('hidden')
-      return
-    }
-    if (meta.online && !meta.busy && !meta.lastError && meta.roll === 'ok') {
-      printerStateEl.classList.add('hidden')
-      return
-    }
+    if (!meta) return { text: 'Waiting for printer status ...', ok: false }
+    if (meta.online && !meta.busy && !meta.lastError && meta.roll === 'ok') return null
     const mode = meta.online ? (meta.busy ? 'busy' : 'online') : 'offline'
     const extra = meta.lastError ? ` · ${meta.lastError}` : ''
     const roll = meta.roll === 'ok' ? '' : ` · label roll ${meta.roll}`
-    printerStateEl.textContent = `Printer state: ${mode}${extra}${roll}`
-    printerStateEl.className = 'status-msg ' + (meta.online ? 'status-ok' : 'status-err')
-    printerStateEl.classList.remove('hidden')
+    return { text: `Printer state: ${mode}${extra}${roll}`, ok: meta.online }
+  }
+
+  function updatePrinterStateHint(): void {
+    const hint = printerStateHint()
+    for (const stateEl of printerStateEls) {
+      stateEl.textContent = hint?.text ?? ''
+      stateEl.className = 'status-msg ' + (hint?.ok ? 'status-ok' : 'status-err') + (hint ? '' : ' hidden')
+    }
   }
 
   // Takes a new printer list, keeping the selection on the same printer by
@@ -171,11 +176,14 @@ export async function initApp(
   applyPrinterList(state.printers, state.printers[state.selectedPrinterIndex]?.name ?? '')
   renderPrinterOptions()
 
-  printerSel.addEventListener('change', () => {
-    state.selectedPrinterIndex = parseInt((printerSel as HTMLSelectElement).value)
-    updatePrinterStateHint()
-    schedulePreview()
-  })
+  for (const sel of printerSels) {
+    sel.addEventListener('change', () => {
+      state.selectedPrinterIndex = parseInt(sel.value)
+      for (const other of printerSels) if (other !== sel) other.value = sel.value
+      updatePrinterStateHint()
+      schedulePreview()
+    })
+  }
 
   const printerSubscription = api.subscribePrinters((printers) => {
     applyPrinterList(printers, state.printers[state.selectedPrinterIndex]?.name ?? '')
@@ -291,11 +299,14 @@ export async function initApp(
     })
     tabBtns.push(b)
   })
-  // Opens the tab the URL names (on load, and when the hash is edited).
+  // Opens the tab the URL names (on load, and when the hash is edited), in
+  // expert mode: the tabs only exist there.
   const openTabFromHash = (): void => {
     const id = tabIdFromHash(window.location.hash, allTabs.map(t => t.id))
     const b = id ? tabBtns[allTabs.findIndex(t => t.id === id)] : undefined
-    if (b && b.style.display !== 'none') b.click() // the Map tab hides while no printer has a location
+    if (!b || b.style.display === 'none') return // the Map tab hides while no printer has a location
+    if (!expert) setExpert(true, false)
+    b.click()
   }
   window.addEventListener('hashchange', openTabFromHash)
 
@@ -380,6 +391,46 @@ export async function initApp(
   getPanel('tab-fonts')?.append(buildFontsTab())
   getPanel('tab-settings')?.append(buildSettingsTab(hideableTabs, site))
 
+  // ── Simple view / expert mode ──
+  // The simple view is the default. Expert mode is the full tabbed UI with
+  // all the fine tuning; the choice is remembered per browser. A tab link
+  // (#zpl, #admin, ...) opens expert mode without remembering it.
+  const simple = buildSimpleView({
+    webcam,
+    printerSel: simplePrinterSel,
+    printerStateEl: simplePrinterStateEl,
+    nametagEnabled: !hidden.has('nametag'),
+  })
+  const expertView = el('div', { class: 'expert-view' },
+    el('div', { class: 'tab-bar' }, ...tabBtns, ...(allowedThemes.length > 1 ? [themeSelect] : [])),
+    ...tabPanels,
+  )
+  let expert = false
+  try { expert = localStorage.getItem(EXPERT_KEY) === '1' } catch { /* private mode */ }
+  const expertToggle = toggle('Expert mode', expert, v => setExpert(v, true))
+  expertToggle.classList.add('expert-toggle')
+  const expertCheckbox = expertToggle.querySelector('input')!
+
+  function setExpert(on: boolean, remember: boolean): void {
+    expert = on
+    expertCheckbox.checked = on
+    expertView.classList.toggle('hidden', !on)
+    simple.root.classList.toggle('hidden', on)
+    if (on) {
+      setPreviewCanvas(previewCanvas)
+      schedulePreview()
+    } else {
+      simple.activate()
+      // A tab link would reopen expert mode on reload.
+      if (tabIdFromHash(window.location.hash, ALL_TAB_IDS)) {
+        history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+      }
+    }
+    if (remember) {
+      try { localStorage.setItem(EXPERT_KEY, on ? '1' : '0') } catch { /* private mode */ }
+    }
+  }
+
   // ── Root structure ──
   appEl.innerHTML = ''
   appEl.append(
@@ -394,15 +445,13 @@ export async function initApp(
     el('header', { class: 'app-header' },
       el('div', { class: 'header-title' }, appName),
       ...(appSubtitle ? [el('div', { class: 'header-subtitle' }, appSubtitle)] : []),
+      expertToggle,
     ),
-    el('main', { class: 'app-main' },
-      el('div', { class: 'tab-bar' }, ...tabBtns, ...(allowedThemes.length > 1 ? [themeSelect] : [])),
-      ...tabPanels,
-    ),
+    el('main', { class: 'app-main' }, simple.root, expertView),
   )
 
   // Initial preview
-  schedulePreview()
+  setExpert(expert, false)
   // After the Map tab has decided whether it's shown.
   openTabFromHash()
 }

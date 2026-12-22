@@ -421,3 +421,23 @@ hr { border: none; border-top: var(--border-width) var(--border-style) var(--bor
   gap: 0.5rem 0.75rem;
 }
 .zpl-fields label { display: flex; flex-direction: column; gap: 0.25rem; text-transform: none }
+
+/* ── Simple view ──────────────────────────────────────────────────────────────────────────── */
+.simple-hint { color: #555; font-weight: 700; letter-spacing: 0.1em }
+.simple-preview.drag-over { outline: var(--border-width-thick) dashed var(--accent); outline-offset: -0.5rem }
+.simple-tile {
+  background: var(--bg-elements);
+  border: var(--border-width) var(--border-style) var(--border);
+  color: var(--text);
+  transition: background .15s, opacity .15s;
+}
+.simple-tile:hover { background: var(--bg-hover) }
+.simple-tile.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.simple-tile.busy { opacity: 0.55; cursor: progress }
+.simple-tile-label {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.simple-print { font-size: 1.6rem }

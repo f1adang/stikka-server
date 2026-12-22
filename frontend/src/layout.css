@@ -564,3 +564,55 @@ hr { margin: 0.75rem 0 }
   .log-line { grid-template-columns: max-content 1fr }
   .log-msg { grid-column: 1 / -1 }
 }
+
+/* ── Simple view ─────────────────────────────────────────────────────────────── */
+/* The default screen: printer, preview, five big tiles, print. One column,
+   sized for a phone and centred on wider screens. */
+.expert-toggle { justify-content: center; margin-top: 0.6rem }
+.simple-view {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.simple-view .printer-row { margin-bottom: 0 }
+.simple-view .printer-select { min-width: 0 }
+.simple-view .status-msg { margin-bottom: 0 }
+.simple-preview { position: relative; min-height: 220px; padding: 0.5rem }
+.simple-preview .preview-canvas { max-height: 45vh }
+.simple-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+.simple-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+/* Phones: three on top, two below. */
+@media (max-width: 480px) {
+  .simple-tiles { grid-template-columns: repeat(6, 1fr) }
+  .simple-tile { grid-column: span 2 }
+  .simple-tile:nth-child(4) { grid-column: 2 / span 2 }
+}
+.simple-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.25rem;
+  min-height: 5.5rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.simple-tile-icon svg { width: 2.2rem; height: 2.2rem; display: block }
+.simple-nametag { display: flex; flex-direction: column; gap: 0.5rem }
+.simple-print { width: 100%; padding: 0.9rem 1.4rem }
