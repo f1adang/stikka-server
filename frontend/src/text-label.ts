@@ -19,15 +19,10 @@ import type { PrinterInfo } from './types'
 const LINE_HEIGHT = 1.15     // line pitch, in font sizes
 const NARROW_TAPE_MM = 30    // narrower endless rolls get the text along the tape
 const MAX_WRAP_LINES = 4
-const PREFERRED_FONT = 'Hack-Bold'
-
-// Bold and plain: reads well on a thermal print. Falls back to whatever
-// fonts the server offers.
-function labelFont(): string {
-  const names = state.fonts.map(f => f.name)
-  if (names.includes(PREFERRED_FONT)) return PREFERRED_FONT
-  return names.includes(state.fontName) ? state.fontName : (names[0] ?? '')
-}
+// Jersey 10, the brand's title font (declared as jersey10 by every theme
+// stylesheet, like the nametag header uses it), with Hack Bold behind it
+// for any character it lacks.
+const LABEL_FONT = "jersey10, 'Hack-Bold', 'Hack', sans-serif"
 
 const mmToPx = (mm: number, dpi: number): number => Math.round((mm / 25.4) * dpi)
 
@@ -115,10 +110,9 @@ function toPortrait(art: HTMLCanvasElement): HTMLCanvasElement {
 }
 
 export async function renderTextLabel(printer: PrinterInfo, text: string, opts: { placeholder?: boolean } = {}): Promise<HTMLCanvasElement> {
-  const fontName = labelFont()
-  const info = state.fonts.find(f => f.name === fontName)
-  if (info) await loadFont(info)
-  const family = fontName ? `'${fontName}', sans-serif` : 'sans-serif'
+  const hack = state.fonts.find(f => f.name === 'Hack-Bold')
+  await Promise.all([document.fonts.load('100px jersey10'), hack ? loadFont(hack) : null])
+  const family = LABEL_FONT
   const width = measurer(family)
 
   const typed = text.split('\n').map(l => l.trim()).filter(Boolean)
