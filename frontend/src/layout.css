@@ -611,6 +611,7 @@ hr { margin: 0.75rem 0 }
   cursor: pointer;
   border-radius: var(--radius);
 }
-.simple-tile-icon svg { width: 2.2rem; height: 2.2rem; display: block }
+/* 12 icon pixels of one --px each (3px), so they stay on whole screen pixels. */
+.simple-tile-icon svg { width: calc(12 * var(--px)); height: calc(12 * var(--px)); display: block }
 .simple-fields { display: flex; flex-direction: column; gap: 0.5rem }
 .simple-print { width: 100%; padding: 0.9rem 1.4rem }

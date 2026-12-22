@@ -1,8 +1,7 @@
 // Simple view: the default screen. Pick a printer, pick what to print (an
-// upload, a random cat or dog, a webcam photo, a nametag or a text label),
-// print. All the
-// fine tuning (levels, text, barcodes, ZPL, ...) lives in expert mode (see
-// ui.ts), whose settings still apply here.
+// upload, a random cat or dog, a selfie, a nametag or a text label), print.
+// All the fine tuning (levels, text, barcodes, ZPL, ...) lives in expert
+// mode (see ui.ts), whose settings still apply here.
 
 import * as api from './api'
 import { state } from './app-state'
@@ -17,19 +16,108 @@ import { el, btn } from './dom-helpers'
 type TileId = 'upload' | 'cat' | 'dog' | 'webcam' | 'nametag' | 'text'
 type Mode = 'image' | 'nametag' | 'text'
 
-// 24×24 line icons, drawn in the tile's text colour.
-const ICONS: Record<TileId, string> = {
-  upload: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
-  cat: '<path d="M4 3l4.5 4h7L20 3v10a8 8 0 0 1-16 0z"/><circle cx="9" cy="12.5" r="1"/><circle cx="15" cy="12.5" r="1"/><path d="M11 16h2l-1 1z"/>',
-  dog: '<path d="M6 5h12v9a6 6 0 0 1-12 0z"/><path d="M6 5C3 5 2 9 2 13l4-1M18 5c3 0 4 4 4 8l-4-1"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/><path d="M10.5 15h3l-1.5 1.5z"/>',
-  webcam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
-  nametag: '<rect x="2" y="5" width="20" height="14"/><path d="M2 10h20M6 15h12"/>',
-  text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+// 12×12 pixel-art icons, drawn in the tile's text colour: one icon pixel is
+// one --px (see style.css), the same step as the tiles' pixel corners.
+const ICON_SIZE = 12
+const ICONS: Record<TileId, string[]> = {
+  upload: [
+    '.....##.....',
+    '....####....',
+    '...######...',
+    '..##.##.##..',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '#..........#',
+    '#..........#',
+    '#..........#',
+    '############',
+  ],
+  cat: [
+    '#..........#',
+    '##........##',
+    '#.#......#.#',
+    '#..######..#',
+    '#..........#',
+    '#..#....#..#',
+    '#..#....#..#',
+    '#..........#',
+    '#....##....#',
+    '.#........#.',
+    '..#......#..',
+    '...######...',
+  ],
+  dog: [
+    '...######...',
+    '###......###',
+    '#.#......#.#',
+    '#.#.#..#.#.#',
+    '#.#.#..#.#.#',
+    '###......###',
+    '..#..##..#..',
+    '..#..##..#..',
+    '..#......#..',
+    '...#.##.#...',
+    '....#..#....',
+    '.....##.....',
+  ],
+  webcam: [
+    '............',
+    '....####....',
+    '############',
+    '#..........#',
+    '#...####...#',
+    '#..#....#..#',
+    '#..#....#..#',
+    '#..#....#..#',
+    '#...####...#',
+    '#..........#',
+    '############',
+    '............',
+  ],
+  nametag: [
+    '............',
+    '############',
+    '############',
+    '############',
+    '#..........#',
+    '#..........#',
+    '#.########.#',
+    '#..........#',
+    '#..........#',
+    '############',
+    '............',
+    '............',
+  ],
+  text: [
+    '............',
+    '############',
+    '############',
+    '##...##...##',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '.....##.....',
+    '....####....',
+    '............',
+    '............',
+  ],
+}
+
+// One <rect> per horizontal run of pixels.
+function pixelRects(rows: string[]): string {
+  let out = ''
+  rows.forEach((row, y) => {
+    for (const m of row.matchAll(/#+/g)) out += `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1"/>`
+  })
+  return out
 }
 
 function icon(id: TileId): HTMLElement {
   const span = el('span', { class: 'simple-tile-icon', 'aria-hidden': 'true' })
-  span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${ICONS[id]}</svg>`
+  span.innerHTML = `<svg viewBox="0 0 ${ICON_SIZE} ${ICON_SIZE}" fill="currentColor" shape-rendering="crispEdges">${pixelRects(ICONS[id])}</svg>`
   return span
 }
 
