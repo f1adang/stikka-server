@@ -7,15 +7,29 @@
 }
 
 /* ── Base typography ────────────────────────────────────────────────────────────────────── */
+/* Interface text is Jersey 10 (--font-ui, the display font unless a theme
+   sets its own). Jersey's capitals are ~27% smaller than Hack's at the same
+   font size (cap height 0.536 vs 0.729 em), so the size is adjusted to give
+   the same cap height as Hack had: every rem size below reads as before.
+   The adjustment leaves Hack (code, logs) as it was. Titles, tabs and
+   buttons were already set in Jersey at sizes chosen for it, so they opt
+   out (see the rule below). No faux bold: Jersey has a single weight. */
 html, body {
   background: var(--bg-page);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui, var(--font-display));
   /* 15px on a phone up to 18px from ~1000px wide */
   font-size: clamp(15px, calc(11px + 0.7vw), 18px);
+  font-size-adjust: cap-height 0.73;
+  font-synthesis: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+/* Form controls get their font from the browser's own stylesheet, which
+   resets the adjustment. */
+input, textarea, select, button { font-size-adjust: inherit }
+/* Already in Jersey at their own sizes. */
+.header-title, .tab-btn, .section-title, .btn, .simple-tile-label { font-size-adjust: none }
 
 /* ── Header ──────────────────────────────────────────────────────────────────────────────── */
 .app-header {
@@ -157,6 +171,61 @@ details > * + * { border-top: var(--border-width-thin) var(--border-style) var(-
 .btn-danger    { background: var(--accent);  border-color: var(--accent);  color: var(--on-accent) }
 .btn-small { font-size: 1rem }
 .btn-large { font-size: 1.3rem }
+
+/* Pixel corners: buttons (and the simple view's tiles) are cut into a
+   two-step staircase at each corner, one --px per step. Filled buttons are
+   clipped to that shape; outlined ones swap their border for a stepped
+   frame of the same thickness, drawn by ::before (an evenodd polygon: the
+   outer staircase minus the same staircase one --px further in), so the
+   inside stays transparent and the frame keeps the theme's colour. */
+.btn, .simple-tile {
+  --px: 3px;
+  position: relative;
+  clip-path: polygon(
+    calc(2 * var(--px)) 0, calc(100% - 2 * var(--px)) 0,
+    calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px),
+    calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)),
+    100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)),
+    calc(100% - 2 * var(--px)) 100%, calc(2 * var(--px)) 100%,
+    calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)),
+    var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px)),
+    0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)),
+    var(--px) var(--px), calc(2 * var(--px)) var(--px));
+}
+.btn-outline, .simple-tile:not(.active) { border-color: transparent }
+.btn-outline::before, .simple-tile:not(.active)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--frame-color, currentColor);
+  clip-path: polygon(evenodd,
+    /* outer staircase */
+    calc(2 * var(--px)) 0, calc(100% - 2 * var(--px)) 0,
+    calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px),
+    calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)),
+    100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)),
+    calc(100% - 2 * var(--px)) 100%, calc(2 * var(--px)) 100%,
+    calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)),
+    var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px)),
+    0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)),
+    var(--px) var(--px), calc(2 * var(--px)) var(--px),
+    calc(2 * var(--px)) 0,
+    /* inner staircase, one --px further in */
+    calc(2 * var(--px)) var(--px), calc(100% - 2 * var(--px)) var(--px),
+    calc(100% - 2 * var(--px)) calc(2 * var(--px)), calc(100% - var(--px)) calc(2 * var(--px)),
+    calc(100% - var(--px)) calc(100% - 2 * var(--px)), calc(100% - 2 * var(--px)) calc(100% - 2 * var(--px)),
+    calc(100% - 2 * var(--px)) calc(100% - var(--px)), calc(2 * var(--px)) calc(100% - var(--px)),
+    calc(2 * var(--px)) calc(100% - 2 * var(--px)), var(--px) calc(100% - 2 * var(--px)),
+    var(--px) calc(2 * var(--px)), calc(2 * var(--px)) calc(2 * var(--px)),
+    calc(2 * var(--px)) var(--px));
+}
+/* The tiles' frame is the theme's border colour, their icon and label the text colour. */
+.simple-tile { --frame-color: var(--border) }
+/* The browser's focus ring would be cut off with the corners: draw it inside. */
+.btn:focus-visible, .simple-tile:focus-visible { outline: 2px solid currentColor; outline-offset: calc(-3 * var(--px)) }
 
 /* ── Sliders ──────────────────────────────────────────────────────────────────────────────── */
 .slider-label { color: var(--text); font-size: 0.75rem; font-weight: 700 }
@@ -421,3 +490,23 @@ hr { border: none; border-top: var(--border-width) var(--border-style) var(--bor
   gap: 0.5rem 0.75rem;
 }
 .zpl-fields label { display: flex; flex-direction: column; gap: 0.25rem; text-transform: none }
+
+/* ── Simple view ──────────────────────────────────────────────────────────────────────────── */
+.simple-hint { color: #555; font-weight: 700; letter-spacing: 0.1em }
+.simple-preview.drag-over { outline: var(--border-width-thick) dashed var(--accent); outline-offset: -0.5rem }
+.simple-tile {
+  background: var(--bg-elements);
+  border: var(--border-width) var(--border-style) var(--border);
+  color: var(--text);
+  transition: background .15s, opacity .15s;
+}
+.simple-tile:hover { background: var(--bg-hover) }
+.simple-tile.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.simple-tile.busy { opacity: 0.55; cursor: progress }
+.simple-tile-label {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.simple-print { font-size: 1.6rem }

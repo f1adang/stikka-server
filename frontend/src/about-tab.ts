@@ -18,7 +18,7 @@ export function buildAboutTab(): HTMLElement {
     ['Cats',            'printed_cats'],
     ['Dogs',            'printed_dogs'],
     ['Nametags',        'printed_nametags'],
-    ['Webcam',          'printed_webcam_images'],
+    ['Selfies',         'printed_webcam_images'],
     ['Uploaded images', 'printed_uploaded_images'],
     ['No image',        'printed_without_image'],
     ['Total',           'printed_total'],

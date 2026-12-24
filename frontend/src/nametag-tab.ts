@@ -1,4 +1,4 @@
-// Nametag tab: the classic "HELLO my name is" sticker. Drawn straight onto a
+// Nametag tab: a "HELLO CITIZEN / my name is" sticker. Drawn straight onto a
 // canvas at the selected printer's resolution and label size, so it prints
 // through the same image path as the Label tab (any printer type).
 
@@ -10,6 +10,15 @@ import { el, btn, select, section } from './dom-helpers'
 import { followPrinterLink } from './printer-link'
 
 const DISPLAY_FONT = "jersey10, 'Hack', sans-serif"
+// The name's default font: Jersey 10 (the brand's title font) as the font
+// list offers it, else the app's default font.
+const NAME_FONT = 'jersey-10-latin-400-normal'
+
+export function defaultNametagFont(): string {
+  const names = state.fonts.map(f => f.name)
+  if (names.includes(NAME_FONT)) return NAME_FONT
+  return names.includes(state.fontName) ? state.fontName : (names[0] ?? 'sans-serif')
+}
 
 interface NametagOptions {
   name: string
@@ -77,12 +86,12 @@ export async function renderNametag(printer: PrinterInfo, o: NametagOptions): Pr
   ctx.lineWidth = line
   ctx.strokeRect(x + line / 2, y + line / 2, w - line, h - line)
 
-  // Header band: HELLO / my name is, white on black.
+  // Header band: HELLO CITIZEN / my name is, white on black.
   const bandH = h * 0.38
   ctx.fillStyle = '#000'
   ctx.fillRect(x, y, w, bandH)
   ctx.fillStyle = '#fff'
-  drawText(ctx, 'HELLO', DISPLAY_FONT, x + w / 2, y + bandH * 0.4, w * 0.8, bandH * 0.55)
+  drawText(ctx, 'HELLO CITIZEN', DISPLAY_FONT, x + w / 2, y + bandH * 0.4, w * 0.86, bandH * 0.55)
   drawText(ctx, 'my name is', DISPLAY_FONT, x + w / 2, y + bandH * 0.82, w * 0.6, bandH * 0.22)
 
   // Name (and optional second line) below.
@@ -156,7 +165,7 @@ export function buildNametagTab(): HTMLElement {
   const nameInput = el('input', { type: 'text', class: 'text-input', placeholder: 'Name…', maxlength: '40', autocomplete: 'off' }) as HTMLInputElement
   const subtitleInput = el('input', { type: 'text', class: 'text-input', placeholder: 'Second line (optional): handle, pronouns…', maxlength: '40', autocomplete: 'off' }) as HTMLInputElement
   const fontNames = state.fonts.map(f => f.name)
-  let fontName = fontNames.includes(state.fontName) ? state.fontName : (fontNames[0] ?? 'sans-serif')
+  let fontName = defaultNametagFont()
   const fontRow = fontNames.length > 0
     ? select('Font', fontNames, fontName, v => { fontName = v; schedulePreview() })
     : el('div')

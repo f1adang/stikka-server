@@ -2,7 +2,7 @@
 // pick which tabs and themes visitors see, manage printers, edit templates
 // and theme colours, read the server logs, and reset the print statistics.
 
-import { THEMES, THEME_NAMES, getThemeOverrides, setThemeOverrides, applyThemeColors, type Theme } from './theme-colors'
+import { THEMES, THEME_NAMES, DEFAULT_THEME, getThemeOverrides, setThemeOverrides, applyThemeColors, type Theme } from './theme-colors'
 import { buildThemeEditor } from './theme-settings'
 import {
   adminLogin,
@@ -77,7 +77,9 @@ export function buildSettingsTab(hideable: HideableTab[], current: SiteSettings)
   function showAdmin(): void {
     const shownTabs = new Set(hideable.filter(t => !current.hiddenTabs.includes(t.id)).map(t => t.id))
     const shownThemes = new Set<string>(THEMES.filter(t => !current.hiddenThemes.includes(t)))
-    let defaultTheme = current.defaultTheme && shownThemes.has(current.defaultTheme) ? current.defaultTheme : [...shownThemes][0] ?? null
+    // No default chosen yet: show the one visitors get (DEFAULT_THEME, see ui.ts).
+    const fallbackDefault = (): string | null => shownThemes.has(DEFAULT_THEME) ? DEFAULT_THEME : [...shownThemes][0] ?? null
+    let defaultTheme = current.defaultTheme && shownThemes.has(current.defaultTheme) ? current.defaultTheme : fallbackDefault()
 
     // On any 401 the token is cleared by server-client; go back to the login.
     const fail = (msg: { set: (m: string, ok: boolean) => void }, e: unknown): void => {
@@ -92,7 +94,7 @@ export function buildSettingsTab(hideable: HideableTab[], current: SiteSettings)
     const defaultHolder = el('div')
     const renderDefault = (): void => {
       const options = THEMES.filter(t => shownThemes.has(t))
-      if (!defaultTheme || !shownThemes.has(defaultTheme)) defaultTheme = options[0] ?? null
+      if (!defaultTheme || !shownThemes.has(defaultTheme)) defaultTheme = fallbackDefault()
       defaultHolder.replaceChildren(
         options.length > 0
           ? select('Default theme', [...options], (defaultTheme ?? options[0]) as Theme, v => { defaultTheme = v })
